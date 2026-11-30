@@ -55,6 +55,12 @@ public class DiscordChannel : SnowflakeObject, IEquatable<DiscordChannel>
     public virtual DiscordChannelType Type { get; internal set; }
 
     /// <summary>
+    /// Gets the flags set on this channel.
+    /// </summary>
+    [JsonProperty("flags", DefaultValueHandling = DefaultValueHandling.Ignore)]
+    public DiscordChannelFlags Flags { get; internal set; }
+
+    /// <summary>
     /// Gets the position of this channel.
     /// </summary>
     [JsonProperty("position", NullValueHandling = NullValueHandling.Ignore)]
