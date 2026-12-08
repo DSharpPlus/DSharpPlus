@@ -25,18 +25,25 @@ public class DiscordThumbnailComponent : DiscordComponent
     [JsonProperty("spoiler", NullValueHandling = NullValueHandling.Ignore)]
     public bool Spoiler { get; internal set; }
 
-    public DiscordThumbnailComponent(string url, string? description = null, bool spoiler = false)
-        : this(new DiscordUnfurledMediaItem(url), description, spoiler)
+    /// <summary>
+    /// Gets the size of this thumbnail.
+    /// </summary>
+    [JsonProperty("size", NullValueHandling = NullValueHandling.Ignore)]
+    public DiscordThumbnailSize? Size { get; internal set; }
+
+    public DiscordThumbnailComponent(string url, string? description = null, bool spoiler = false, DiscordThumbnailSize? size = null)
+        : this(new DiscordUnfurledMediaItem(url), description, spoiler, size)
     {
 
     }
 
-    public DiscordThumbnailComponent(DiscordUnfurledMediaItem media, string? description = null, bool spoiler = false)
+    public DiscordThumbnailComponent(DiscordUnfurledMediaItem media, string? description = null, bool spoiler = false, DiscordThumbnailSize? size = null)
         : this()
     {
         this.Media = media;
         this.Description = description;
         this.Spoiler = spoiler;
+        this.Size = size;
     }
 
     internal DiscordThumbnailComponent() => this.Type = DiscordComponentType.Thumbnail;
