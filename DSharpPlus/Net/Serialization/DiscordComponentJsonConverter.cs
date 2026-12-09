@@ -1,5 +1,9 @@
+#pragma warning disable DSP0011
+
 using System;
+
 using DSharpPlus.Entities;
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -35,7 +39,7 @@ internal sealed class DiscordComponentJsonConverter : JsonConverter
             DiscordComponentType.RoleSelect => new DiscordRoleSelectComponent(),
             DiscordComponentType.MentionableSelect => new DiscordMentionableSelectComponent(),
             DiscordComponentType.ChannelSelect => new DiscordChannelSelectComponent(),
-            DiscordComponentType.Section => new DiscordSectionComponent(),
+            DiscordComponentType.SectionV1 => new DiscordSectionComponent(),
             DiscordComponentType.TextDisplay => new DiscordTextDisplayComponent(),
             DiscordComponentType.Thumbnail => new DiscordThumbnailComponent(),
             DiscordComponentType.MediaGallery => new DiscordMediaGalleryComponent(),
@@ -47,6 +51,7 @@ internal sealed class DiscordComponentJsonConverter : JsonConverter
             DiscordComponentType.RadioGroup => new DiscordRadioGroupComponent(),
             DiscordComponentType.CheckboxGroup => new DiscordCheckboxGroupComponent(),
             DiscordComponentType.Checkbox => new DiscordCheckboxComponent(),
+            DiscordComponentType.Section => new DiscordSectionComponent(),
             _ => new DiscordComponent() { Type = type.Value }
         };
 

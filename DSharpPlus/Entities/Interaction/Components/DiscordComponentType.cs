@@ -1,5 +1,6 @@
-namespace DSharpPlus.Entities;
+using System;
 
+namespace DSharpPlus.Entities;
 
 /// <summary>
 /// Represents a type of component.
@@ -47,9 +48,10 @@ public enum DiscordComponentType
     ChannelSelect = 8,
     
     /// <summary>
-    /// A section of text with optional media (button, thumbnail) accessory.
+    /// A section of text with optional media (button, thumbnail) accessory. Obsoleted by <see cref="Section"/>, which DSharpPlus uses instead. 
     /// </summary>
-    Section = 9,
+    [Obsolete("Obsolete component type: use Section instead.", DiagnosticId = "DSP0011")]
+    SectionV1 = 9,
     
     /// <summary>
     /// A display of text, up to 4000 characters (unified).
@@ -104,5 +106,10 @@ public enum DiscordComponentType
     /// <summary>
     /// A single checkbox component.
     /// </summary>
-    Checkbox = 23
+    Checkbox = 23,
+
+    /// <summary>
+    /// A section component with the ability to hold an accessory to the left and to the right.
+    /// </summary>
+    Section = 29
 }

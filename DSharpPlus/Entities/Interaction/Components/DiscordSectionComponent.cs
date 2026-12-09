@@ -11,14 +11,22 @@ public class DiscordSectionComponent : DiscordComponent
 {
     
     /// <summary>
-    /// Gets the accessory for this section.
+    /// Gets the trailing accessory for this section.
     ///</summary>
     /// <remarks>
-    /// Accessories take the place of a thumbnail (that is, are positioned as a thumbnail would be) regardless of component.
-    /// At this time, only <see cref="DiscordButtonComponent"/> and <see cref="DiscordThumbnailComponent"/> are supported.
+    /// The (trailing) accessory is placed in the top right of a section, and text reflows below it.
     /// </remarks>
-    [JsonProperty("accessory", NullValueHandling = NullValueHandling.Ignore)]
+    [JsonProperty("trailing_accessory", NullValueHandling = NullValueHandling.Ignore)]
     public DiscordComponent? Accessory { get; internal set; }
+
+    /// <summary>
+    /// Gets the leading accessory for this section.
+    ///</summary>
+    /// <remarks>
+    /// The leading accessory is placed in the top right of a section, and text reflows below it.
+    /// </remarks>
+    [JsonProperty("leading_accessory", NullValueHandling = NullValueHandling.Ignore)]
+    public DiscordComponent? LeadingAccessory { get; internal set;}
     
     /// <summary>
     /// Gets the components for this section.
@@ -28,9 +36,9 @@ public class DiscordSectionComponent : DiscordComponent
     [JsonProperty("components", NullValueHandling = NullValueHandling.Ignore)]
     public IReadOnlyList<DiscordComponent> Components { get; internal set; }
 
-    /// <inheritdoc cref="DiscordSectionComponent(IReadOnlyList{DiscordComponent}, DiscordComponent)"/>
-    public DiscordSectionComponent(DiscordComponent textDisplayComponent, DiscordComponent accessory)
-        : this([textDisplayComponent], accessory)
+    /// <inheritdoc cref="DiscordSectionComponent(IReadOnlyList{DiscordComponent}, DiscordComponent, DiscordComponent)"/>
+    public DiscordSectionComponent(DiscordComponent textDisplayComponent, DiscordComponent? trailingAccessory = null, DiscordComponent? leadingAccessory = null)
+        : this([textDisplayComponent], trailingAccessory, leadingAccessory)
     {
     }
 
@@ -38,12 +46,10 @@ public class DiscordSectionComponent : DiscordComponent
     /// Constructs a new <see cref="DiscordSectionComponent"/>
     /// </summary>
     /// <param name="text">The text for this section.</param>
-    /// <param name="accessory">The accessory for this section.</param>
-    public DiscordSectionComponent
-    (
-        string text,
-        DiscordComponent accessory
-    ) : this(new DiscordTextDisplayComponent(text), accessory)
+    /// <param name="trailingAccessory">The accessory for this section.</param>
+    /// <param name="leadingAccessory"> The leading accessory to this section.</param>
+    public DiscordSectionComponent(string text, DiscordComponent? trailingAccessory = null, DiscordComponent? leadingAccessory = null) 
+        : this(new DiscordTextDisplayComponent(text), trailingAccessory, leadingAccessory)
     {
     }
 
@@ -51,12 +57,13 @@ public class DiscordSectionComponent : DiscordComponent
     /// Constructs a new section component.
     /// </summary>
     /// <param name="sections">The sections (generally text) that this section contains.</param>
-    /// <param name="accessory"> The accessory to this section.
-    /// At this time, this must either be a <see cref="DiscordThumbnailComponent"/> or a <see cref="DiscordButtonComponent"/>.</param>
-    public DiscordSectionComponent(IReadOnlyList<DiscordComponent> sections, DiscordComponent accessory)
+    /// <param name="trailingAccessory"> The accessory to this section.</param>
+    /// <param name="leadingAccessory"> The leading accessory to this section.</param>
+    public DiscordSectionComponent(IReadOnlyList<DiscordComponent> sections, DiscordComponent? trailingAccessory = null, DiscordComponent? leadingAccessory = null)
         : this()
     {
-        this.Accessory = accessory;
+        this.Accessory = trailingAccessory;
+        this.LeadingAccessory = leadingAccessory;
         this.Components = sections;
     }
     
