@@ -276,7 +276,7 @@ public class DiscordUser : SnowflakeObject, IEquatable<DiscordUser>
 
         if (this.Discord is DiscordClient dc)
         {
-            dm = dc.privateChannels.Values.FirstOrDefault(x => x.Recipients.FirstOrDefault(y => y is not null && y.Id == this.Id) is not null);
+            dm = dc.privateChannels.Values.FirstOrDefault(x => x.Recipients?.SingleOrDefault(y => y is not null && y.Id == this.Id) is not null);
         }
 
         return dm ?? await this.Discord.ApiClient.CreateDmAsync(this.Id);
