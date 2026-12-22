@@ -68,6 +68,8 @@ public class ModalSubmittedEventArgs : InteractionCreatedEventArgs
 
                     DiscordCheckboxComponent checkbox => new CheckboxModalSubmission(checkbox.CustomId, checkbox.Value!.Value),
 
+                    DiscordColorPickerComponent colorPicker => new ColorPickerModalSubmission(colorPicker.CustomId, colorPicker.Value is not null ? new(colorPicker.Value!.Value) : null),
+
                     _ => new UnknownComponentModalSubmission(label.Component.Type, label.Component.CustomId, label.Component)
                 }
             );
