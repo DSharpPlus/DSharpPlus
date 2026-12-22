@@ -1368,19 +1368,27 @@ public sealed partial class DiscordClient : BaseDiscordClient
         switch (channel)
         {
             case DiscordDmChannel dmChannel:
-                this.privateChannels.TryAdd(channel.Id, dmChannel);
+                if (dmChannel.Recipients is not null && dmChannel.Recipients.Any(x => x.Id == this.CurrentUser.Id))
+                {
+                    this.privateChannels.TryAdd(channel.Id, dmChannel);
+                }
+
                 break;
+
             case DiscordThreadChannel threadChannel:
                 if (this.guilds.TryGetValue(channel.GuildId!.Value, out DiscordGuild? guild))
                 {
                     guild.threads.TryAdd(channel.Id, threadChannel);
                 }
+
                 break;
+                
             default:
                 if (this.guilds.TryGetValue(channel.GuildId!.Value, out guild))
                 {
                     guild.channels.TryAdd(channel.Id, channel);
                 }
+
                 break;
         }
     }
