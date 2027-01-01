@@ -104,5 +104,10 @@ public enum DiscordComponentType
     /// <summary>
     /// A single checkbox component.
     /// </summary>
-    Checkbox = 23
+    Checkbox = 23,
+
+    /// <summary>
+    /// A collapsible component.
+    /// </summary>
+    Collapsible = 24
 }
