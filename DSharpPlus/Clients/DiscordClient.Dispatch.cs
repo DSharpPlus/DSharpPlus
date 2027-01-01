@@ -854,13 +854,13 @@ public sealed partial class DiscordClient
     internal async Task OnChannelCreateEventAsync(DiscordChannel channel)
     {
         channel.Discord = this;
-        foreach (DiscordOverwrite xo in channel.permissionOverwrites)
+        foreach (DiscordOverwrite overwrite in channel.permissionOverwrites)
         {
-            xo.Discord = this;
-            xo.channelId = channel.Id;
+            overwrite.Discord = this;
+            overwrite.channelId = channel.Id;
         }
 
-        this.guilds[channel.GuildId.Value].channels[channel.Id] = channel;
+        InternalGetCachedGuild(channel.GuildId)?.channels[channel.Id] = channel;
 
         await this.dispatcher.DispatchAsync(this, new ChannelCreatedEventArgs
         {
@@ -878,119 +878,123 @@ public sealed partial class DiscordClient
 
         channel.Discord = this;
 
-        DiscordGuild? gld = channel.Guild;
+        DiscordGuild? guild = channel.Guild;
 
-        DiscordChannel? channel_new = InternalGetCachedChannel(channel.Id, channel.GuildId);
-        DiscordChannel channel_old = null!;
+        DiscordChannel? newChannel = InternalGetCachedChannel(channel.Id, channel.GuildId);
+        DiscordChannel oldChannel = null!;
 
-        if(channel is DiscordForumChannel forum_channel_update && (channel_new is null || channel_new is DiscordForumChannel))
+        if(channel is DiscordForumChannel forumChannelUpdate && (newChannel is null || newChannel is DiscordForumChannel))
         {
-            DiscordForumChannel? forum_channel_new = channel_new as DiscordForumChannel;
-            await OnForumChannelUpdateAsync(forum_channel_new , forum_channel_update, gld);
+            DiscordForumChannel? forumChannelNew = newChannel as DiscordForumChannel;
+            await OnForumChannelUpdateAsync(forumChannelNew , forumChannelUpdate, guild);
             return;
         }
 
-        if (channel_new is not null)
+        if (newChannel is not null)
         {
-            channel_old = new DiscordChannel
+            oldChannel = new DiscordChannel
             {
-                Bitrate = channel_new.Bitrate,
+                Bitrate = newChannel.Bitrate,
                 Discord = this,
-                GuildId = channel_new.GuildId,
-                Id = channel_new.Id,
-                //IsPrivate = channel_new.IsPrivate,
-                LastMessageId = channel_new.LastMessageId,
-                Name = channel_new.Name,
-                permissionOverwrites = [..channel_new.permissionOverwrites],
-                Position = channel_new.Position,
-                Topic = channel_new.Topic,
-                Type = channel_new.Type,
-                UserLimit = channel_new.UserLimit,
-                ParentId = channel_new.ParentId,
-                IsNSFW = channel_new.IsNSFW,
-                PerUserRateLimit = channel_new.PerUserRateLimit,
-                RtcRegionId = channel_new.RtcRegionId,
-                QualityMode = channel_new.QualityMode
+                Flags = newChannel.Flags,
+                GuildId = newChannel.GuildId,
+                Id = newChannel.Id,
+                //IsPrivate = newChannel.IsPrivate,
+                LastMessageId = newChannel.LastMessageId,
+                Name = newChannel.Name,
+                permissionOverwrites = [..newChannel.permissionOverwrites],
+                Position = newChannel.Position,
+                Topic = newChannel.Topic,
+                Type = newChannel.Type,
+                UserLimit = newChannel.UserLimit,
+                ParentId = newChannel.ParentId,
+                IsNSFW = newChannel.IsNSFW,
+                PerUserRateLimit = newChannel.PerUserRateLimit,
+                RtcRegionId = newChannel.RtcRegionId,
+                QualityMode = newChannel.QualityMode
             };
 
-            channel_new.Bitrate = channel.Bitrate;
-            channel_new.Name = channel.Name;
-            channel_new.Position = channel.Position;
-            channel_new.Topic = channel.Topic;
-            channel_new.UserLimit = channel.UserLimit;
-            channel_new.ParentId = channel.ParentId;
-            channel_new.IsNSFW = channel.IsNSFW;
-            channel_new.PerUserRateLimit = channel.PerUserRateLimit;
-            channel_new.Type = channel.Type;
-            channel_new.RtcRegionId = channel.RtcRegionId;
-            channel_new.QualityMode = channel.QualityMode;
+            newChannel.Bitrate = channel.Bitrate;
+            newChannel.Flags = channel.Flags;
+            newChannel.Name = channel.Name;
+            newChannel.Position = channel.Position;
+            newChannel.Topic = channel.Topic;
+            newChannel.UserLimit = channel.UserLimit;
+            newChannel.ParentId = channel.ParentId;
+            newChannel.IsNSFW = channel.IsNSFW;
+            newChannel.PerUserRateLimit = channel.PerUserRateLimit;
+            newChannel.Type = channel.Type;
+            newChannel.RtcRegionId = channel.RtcRegionId;
+            newChannel.QualityMode = channel.QualityMode;
 
-            channel_new.permissionOverwrites.Clear();
+            newChannel.permissionOverwrites.Clear();
 
-            foreach (DiscordOverwrite po in channel.permissionOverwrites)
+            foreach (DiscordOverwrite permissionOverwrite in channel.permissionOverwrites)
             {
-                po.Discord = this;
-                po.channelId = channel.Id;
+                permissionOverwrite.Discord = this;
+                permissionOverwrite.channelId = channel.Id;
             }
 
-            channel_new.permissionOverwrites.AddRange(channel.permissionOverwrites);
+            newChannel.permissionOverwrites.AddRange(channel.permissionOverwrites);
         }
         else
         {
-            gld?.channels[channel.Id] = channel;
+            guild?.channels[channel.Id] = channel;
         }
 
         await this.dispatcher.DispatchAsync(this, new ChannelUpdatedEventArgs
         {
-            ChannelAfter = channel_new,
-            Guild = gld,
-            ChannelBefore = channel_old
+            ChannelAfter = newChannel ?? channel,
+            Guild = guild,
+            ChannelBefore = oldChannel
         });
     }
 
-    internal async Task OnForumChannelUpdateAsync(DiscordForumChannel? channel_new, DiscordForumChannel updateChannel, DiscordGuild? guild)
+    internal async Task OnForumChannelUpdateAsync(DiscordForumChannel? newChannel, DiscordForumChannel updateChannel, DiscordGuild? guild)
     {
-        DiscordForumChannel channel_old = null!;
-        if(channel_new is not null)
+        DiscordForumChannel oldChannel = null!;
+        if(newChannel is not null)
         {
-            channel_old = new DiscordForumChannel
+            oldChannel = new DiscordForumChannel
             {
-                Bitrate = channel_new.Bitrate,
+                Bitrate = newChannel.Bitrate,
                 Discord = this,
-                GuildId = channel_new.GuildId,
-                Id = channel_new.Id,
-                LastMessageId = channel_new.LastMessageId,
-                Name = channel_new.Name,
-                permissionOverwrites = [.. channel_new.permissionOverwrites],
-                Position = channel_new.Position,
-                Topic = channel_new.Topic,
-                Type = channel_new.Type,
-                UserLimit = channel_new.UserLimit,
-                ParentId = channel_new.ParentId,
-                IsNSFW = channel_new.IsNSFW,
-                PerUserRateLimit = channel_new.PerUserRateLimit,
-                RtcRegionId = channel_new.RtcRegionId,
-                QualityMode = channel_new.QualityMode,
-                availableTagsInternal = [.. channel_new.AvailableTags],
-                DefaultLayout = channel_new.DefaultLayout,
-                DefaultPerUserRateLimit = channel_new.DefaultPerUserRateLimit,
-                DefaultReaction = channel_new.DefaultReaction,
-                DefaultSortOrder = channel_new.DefaultSortOrder
+                Flags = newChannel.Flags,
+                GuildId = newChannel.GuildId,
+                Id = newChannel.Id,
+                LastMessageId = newChannel.LastMessageId,
+                Name = newChannel.Name,
+                permissionOverwrites = [.. newChannel.permissionOverwrites],
+                Position = newChannel.Position,
+                Topic = newChannel.Topic,
+                Type = newChannel.Type,
+                UserLimit = newChannel.UserLimit,
+                ParentId = newChannel.ParentId,
+                IsNSFW = newChannel.IsNSFW,
+                PerUserRateLimit = newChannel.PerUserRateLimit,
+                RtcRegionId = newChannel.RtcRegionId,
+                QualityMode = newChannel.QualityMode,
+                availableTagsInternal = [.. newChannel.AvailableTags],
+                DefaultLayout = newChannel.DefaultLayout,
+                DefaultPerUserRateLimit = newChannel.DefaultPerUserRateLimit,
+                DefaultReaction = newChannel.DefaultReaction,
+                DefaultSortOrder = newChannel.DefaultSortOrder
             };
 
-            channel_new.Bitrate = updateChannel.Bitrate;
-            channel_new.Name = updateChannel.Name;
-            channel_new.Position = updateChannel.Position;
-            channel_new.Topic = updateChannel.Topic;
-            channel_new.UserLimit = updateChannel.UserLimit;
-            channel_new.ParentId = updateChannel.ParentId;
-            channel_new.IsNSFW = updateChannel.IsNSFW;
-            channel_new.PerUserRateLimit = updateChannel.PerUserRateLimit;
-            channel_new.Type = updateChannel.Type;
-            channel_new.RtcRegionId = updateChannel.RtcRegionId;
-            channel_new.QualityMode = updateChannel.QualityMode;
+            newChannel.Bitrate = updateChannel.Bitrate;
+            newChannel.Flags = updateChannel.Flags;
+            newChannel.Name = updateChannel.Name;
+            newChannel.Position = updateChannel.Position;
+            newChannel.Topic = updateChannel.Topic;
+            newChannel.UserLimit = updateChannel.UserLimit;
+            newChannel.ParentId = updateChannel.ParentId;
+            newChannel.IsNSFW = updateChannel.IsNSFW;
+            newChannel.PerUserRateLimit = updateChannel.PerUserRateLimit;
+            newChannel.Type = updateChannel.Type;
+            newChannel.RtcRegionId = updateChannel.RtcRegionId;
+            newChannel.QualityMode = updateChannel.QualityMode;
 
-            channel_new.permissionOverwrites.Clear();
+            newChannel.permissionOverwrites.Clear();
 
             foreach (DiscordOverwrite po in updateChannel.permissionOverwrites)
             {
@@ -998,18 +1002,18 @@ public sealed partial class DiscordClient
                 po.channelId = updateChannel.Id;
             }
 
-            channel_new.permissionOverwrites.AddRange(updateChannel.permissionOverwrites);
-            channel_new.availableTagsInternal.Clear();
+            newChannel.permissionOverwrites.AddRange(updateChannel.permissionOverwrites);
+            newChannel.availableTagsInternal.Clear();
 
             foreach (DiscordForumTag tag in updateChannel.AvailableTags)
             {
                 tag.Discord = this;
             }
-            channel_new.availableTagsInternal.AddRange(updateChannel.AvailableTags);
-            channel_new.DefaultLayout = updateChannel.DefaultLayout;
-            channel_new.DefaultPerUserRateLimit = updateChannel.DefaultPerUserRateLimit;
-            channel_new.DefaultReaction = updateChannel.DefaultReaction;
-            channel_new.DefaultSortOrder = updateChannel.DefaultSortOrder;
+            newChannel.availableTagsInternal.AddRange(updateChannel.AvailableTags);
+            newChannel.DefaultLayout = updateChannel.DefaultLayout;
+            newChannel.DefaultPerUserRateLimit = updateChannel.DefaultPerUserRateLimit;
+            newChannel.DefaultReaction = updateChannel.DefaultReaction;
+            newChannel.DefaultSortOrder = updateChannel.DefaultSortOrder;
         }
         else
         {
@@ -1018,9 +1022,9 @@ public sealed partial class DiscordClient
 
         await this.dispatcher.DispatchAsync(this, new ChannelUpdatedEventArgs
         {
-            ChannelAfter = channel_new,
+            ChannelAfter = newChannel ?? updateChannel,
             Guild = guild,
-            ChannelBefore = channel_old
+            ChannelBefore = oldChannel
         });
     }
 
@@ -2555,7 +2559,10 @@ public sealed partial class DiscordClient
     internal async Task OnThreadCreateEventAsync(DiscordThreadChannel thread)
     {
         thread.Discord = this;
-        InternalGetCachedGuild(thread.GuildId).threads[thread.Id] = thread;
+        InternalGetCachedGuild(thread.GuildId)?.threads[thread.Id] = thread;
+
+        // in case we generated a channel object only by getting a channel id
+        InternalGetCachedGuild(thread.GuildId)?.channels.TryRemove(thread.Id, out _);
 
         await this.dispatcher.DispatchAsync(this, new ThreadCreatedEventArgs
         {
@@ -2580,24 +2587,24 @@ public sealed partial class DiscordClient
         DiscordGuild guild = thread.Guild;
         guild.Discord = this;
 
-        DiscordThreadChannel cthread = InternalGetCachedThread(thread.Id, thread.GuildId);
+        DiscordThreadChannel? cachedThread = InternalGetCachedThread(thread.Id, thread.GuildId);
 
-        if (cthread != null) //thread is cached
+        if (cachedThread is not null) //thread is cached
         {
             threadOld = new DiscordThreadChannel
             {
                 Discord = this,
-                GuildId = cthread.GuildId,
-                CreatorId = cthread.CreatorId,
-                ParentId = cthread.ParentId,
-                Id = cthread.Id,
-                Name = cthread.Name,
-                Type = cthread.Type,
-                LastMessageId = cthread.LastMessageId,
-                MessageCount = cthread.MessageCount,
-                MemberCount = cthread.MemberCount,
-                ThreadMetadata = cthread.ThreadMetadata,
-                CurrentMember = cthread.CurrentMember,
+                GuildId = cachedThread.GuildId,
+                CreatorId = cachedThread.CreatorId,
+                ParentId = cachedThread.ParentId,
+                Id = cachedThread.Id,
+                Name = cachedThread.Name,
+                Type = cachedThread.Type,
+                LastMessageId = cachedThread.LastMessageId,
+                MessageCount = cachedThread.MessageCount,
+                MemberCount = cachedThread.MemberCount,
+                ThreadMetadata = cachedThread.ThreadMetadata,
+                CurrentMember = cachedThread.CurrentMember,
             };
 
             updateEvent = new ThreadUpdatedEventArgs
@@ -2616,8 +2623,11 @@ public sealed partial class DiscordClient
                 Guild = thread.Guild,
                 Parent = thread.Parent
             };
-            guild.threads[thread.Id] = thread;
         }
+
+        thread.CurrentMember ??= cachedThread?.CurrentMember;
+        guild.threads[thread.Id] = thread;
+        guild.channels.TryRemove(thread.Id, out _);
 
         await this.dispatcher.DispatchAsync(this, updateEvent);
     }
@@ -2655,10 +2665,16 @@ public sealed partial class DiscordClient
             channel.Discord = this;
         }
 
+        foreach (DiscordThreadChannel stale in guild.threads.Values.Where(x => channel_ids.Contains(x.ParentId.GetValueOrDefault()) && !threads.Contains(x)))
+        {
+            guild.threads.TryRemove(stale.Id, out _);
+        }
+
         foreach (DiscordThreadChannel thread in threads)
         {
             thread.Discord = this;
             guild.threads[thread.Id] = thread;
+            guild.channels.TryRemove(thread.Id, out _);
         }
 
         foreach (DiscordThreadChannelMember member in members)
