@@ -47,6 +47,7 @@ internal sealed class DiscordComponentJsonConverter : JsonConverter
             DiscordComponentType.RadioGroup => new DiscordRadioGroupComponent(),
             DiscordComponentType.CheckboxGroup => new DiscordCheckboxGroupComponent(),
             DiscordComponentType.Checkbox => new DiscordCheckboxComponent(),
+            DiscordComponentType.ColorPicker => new DiscordColorPickerComponent(),
             _ => new DiscordComponent() { Type = type.Value }
         };
 
