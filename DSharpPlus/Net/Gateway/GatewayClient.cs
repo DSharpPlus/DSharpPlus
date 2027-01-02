@@ -741,6 +741,11 @@ public sealed class GatewayClient : IGatewayClient
             }
         }
 
+        this.closureRequested = true;
+        this.IsConnected = false;
+        await this.singleConnectionCts.CancelAsync();
+        await this.fullGatewayCts.CancelAsync();
+
         this.gatewayTask.TrySetResult(new()
         {
             DisconnectReason = reason,
@@ -748,11 +753,6 @@ public sealed class GatewayClient : IGatewayClient
             CloseCode = closeCode,
             ShardId = this.ShardId
         });
-
-        this.closureRequested = true;
-        this.IsConnected = false;
-        await this.singleConnectionCts.CancelAsync();
-        await this.fullGatewayCts.CancelAsync();
     }
 
     private async Task ResumeOrReconnectAsync()
